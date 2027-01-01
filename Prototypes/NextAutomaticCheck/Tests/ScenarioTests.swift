@@ -52,6 +52,29 @@ enum ScenarioTests {
         }
         print("8/8 paused, unknown and reinstall cases passed.")
 
+        // The job setting and whether launchd has loaded it are separate observations.
+        // An unavailable reading is also different from a valid sample with no prior pass.
+        let guardrails: [(Scenario, Decision, String, Decision)] = [
+            (Scenario(freeGiB: 9, minutesSincePass: nil), .eligible, "below the trigger", .eligible),
+            (Scenario(job: .paused, freeGiB: 9), .paused, "disabled and unloaded", .eligible),
+            (Scenario(job: .unloaded, freeGiB: 9), .unloaded, "when it loads", .eligible),
+            (Scenario(job: .conflict, freeGiB: 9), .unknown, "still loaded", .eligible),
+            (Scenario(job: .unknown, freeGiB: 9), .unknown, "may still run", .eligible),
+            (Scenario(freeGiB: 9, readings: .unavailable), .unknown, "space is unavailable", .unknown),
+            (Scenario(freeGiB: 9, readings: .corrupt), .unknown, "History is unreadable", .unknown),
+            (Scenario(job: .paused, freeGiB: 10, minutesSincePass: 30), .paused, "disabled", .waiting(minutes: 330))
+        ]
+        for (example, expected, explanation, afterInstall) in guardrails {
+            precondition(example.decision == expected && example.reason.contains(explanation), "\(example)")
+            precondition(example.ifEnabled == afterInstall)
+            if expected == .unknown { precondition(example.timing == "No reliable retry time.") }
+            if afterInstall == .unknown { precondition(example.installation.contains("cannot predict")) }
+            if example.job == .paused { precondition(example.installation.contains("back on")) }
+        }
+        precondition(Scenario.reviewOnly.contains("inside Git worktrees can be removed automatically"))
+        precondition(Scenario.reviewOnly.contains("whole worktree") && Scenario.reviewOnly.contains("manual review"))
+        print("8/8 injected job, reading and reinstall cases passed. Worktree scope verified.")
+
         for invalid in [Scenario(freeGiB: -1), Scenario(freeGiB: 501), Scenario(minutesSincePass: -1)] {
             precondition(invalid.decision == .unknown && invalid.ifEnabled == .unknown)
         }

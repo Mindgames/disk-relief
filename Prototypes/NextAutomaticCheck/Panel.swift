@@ -28,8 +28,17 @@ private struct NextCheckPanel: View {
                     Text("Background job")
                     Picker("Background job", selection: $example.job) {
                         ForEach(Scenario.Job.allCases, id: \.self) { job in
-                            Text(job.rawValue.capitalized).tag(job)
+                            Text(job.label).tag(job)
                         }
+                    }
+                    .pickerStyle(.menu)
+                }
+                GridRow {
+                    Text("Sample readings")
+                    Picker("Sample readings", selection: $example.readings) {
+                        Text("Available").tag(Scenario.Readings.valid)
+                        Text("Space unavailable").tag(Scenario.Readings.unavailable)
+                        Text("Corrupt history").tag(Scenario.Readings.corrupt)
                     }
                 }
                 GridRow {
@@ -39,6 +48,7 @@ private struct NextCheckPanel: View {
                             Text(String(free)).tag(free)
                         }
                     }
+                    .disabled(example.readings == .unavailable)
                 }
                 GridRow {
                     Text("Prior recovery")
@@ -46,6 +56,7 @@ private struct NextCheckPanel: View {
                         Text("Inactive").tag(false)
                         Text("Active").tag(true)
                     }
+                    .disabled(example.readings == .corrupt)
                 }
                 GridRow {
                     Text("Last pass (min ago)")
@@ -54,6 +65,7 @@ private struct NextCheckPanel: View {
                             Text(age.map { String($0) } ?? "Never").tag(age)
                         }
                     }
+                    .disabled(example.readings == .corrupt)
                 }
             }
             .pickerStyle(.segmented)
@@ -93,6 +105,7 @@ private struct NextCheckPanel: View {
         case .waiting: return "clock"
         case .idle: return "minus.circle"
         case .paused: return "pause.circle"
+        case .unloaded: return "clock.badge.questionmark"
         case .unknown: return "questionmark.circle"
         }
     }
