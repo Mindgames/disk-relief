@@ -19,6 +19,8 @@ cd disk-relief
 
 The preview reports eligible data without removing it or installing a background job. Some tools only report whether their cache can be cleaned. To explore the menu bar app on its own, run `open "build/package/Disk Relief.app"`.
 
+To see how recovery history, retry delays and a paused schedule affect a background check, try the [Next Automatic Check simulator](Prototypes/NextAutomaticCheck/). It uses sample values and runs separately from the app.
+
 ### Enable automatic cleanup
 
 > [!IMPORTANT]
